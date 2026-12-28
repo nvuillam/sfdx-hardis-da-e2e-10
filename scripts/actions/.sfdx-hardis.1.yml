@@ -1,0 +1,81 @@
+commandsPreDeploy:
+  - id: 124b92e8-2f5f-4b6f-9cc3-d156e60fbaef
+    label: DA E2E pre command
+    type: command
+    command: echo DA_E2E_PRE_COMMAND_MARKER
+    context: all
+    allowFailure: false
+    runOnlyOnceByOrg: true
+  - id: 8e8edecc-f1bd-4b05-aff9-11c0edc1a133
+    label: DA E2E remove skipped class
+    type: remove-packagexml-items
+    command: ""
+    context: all
+    parameters:
+      packageXmlItems:
+        - ApexClass:E2ESkipped
+    allowFailure: false
+    runOnlyOnceByOrg: false
+commandsPostDeploy:
+  - id: 94f2d30d-1cd5-41e9-8434-ef31ee62c89a
+    label: DA E2E apex account
+    type: apex
+    command: ""
+    context: process-deployment-only
+    parameters:
+      apexScript: scripts/apex/da-e2e-account.apex
+    allowFailure: false
+    runOnlyOnceByOrg: true
+  - id: 2a8cf4b4-aab9-40a5-9cc7-bcc8989ffed4
+    label: DA E2E run batch
+    type: run-batch
+    command: ""
+    context: process-deployment-only
+    parameters:
+      className: E2EBatch
+      runMode: wait
+      waitTimeoutMinutes: 10
+    allowFailure: false
+    runOnlyOnceByOrg: true
+  - id: d0da75ee-f975-4cee-bd3f-3d8c2007a158
+    label: DA E2E schedule batch
+    type: schedule-batch
+    command: ""
+    context: process-deployment-only
+    parameters:
+      className: E2EBatch
+      cronExpression: 0 0 3 * * ?
+    allowFailure: false
+    runOnlyOnceByOrg: true
+  - id: 842cdace-4c0b-472a-afa6-ebccc2a03891
+    label: DA E2E policy apply to all
+    type: user-access-policy
+    command: ""
+    context: process-deployment-only
+    parameters:
+      policies:
+        - UAP_Spike_Policy
+      activate: true
+      applyToAll: true
+    allowFailure: false
+    runOnlyOnceByOrg: false
+  - id: f1086b97-efbc-4080-ac1c-106debc82adb
+    label: DA E2E browser density
+    type: browser
+    command: ""
+    context: all
+    parameters:
+      setting: densitySettings
+      config:
+        density: ${DA_E2E_DENSITY}
+    allowFailure: false
+    runOnlyOnceByOrg: true
+  - id: 35a436d9-5b56-47ee-99ca-dfd05f9f8566
+    label: DA E2E manual step
+    type: manual
+    command: ""
+    context: process-deployment-only
+    parameters:
+      instructions: Check the e2e org
+    allowFailure: false
+    runOnlyOnceByOrg: true
